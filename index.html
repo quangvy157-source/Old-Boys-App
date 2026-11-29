@@ -5509,8 +5509,7 @@ let timerInterval = null;
     pauseTimer.disabled = true;
   };
 
-  resetTimer.onclick = () => {
-  if (!isAdmin()) return;
+    if (!confirm("Bạn có chắc chắn muốn đặt lại đồng hồ thi đấu và kết thúc phiên trận đấu hiện tại?")) return;
 
   clearInterval(timerInterval);
   timerInterval = null;
