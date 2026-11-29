@@ -5509,27 +5509,30 @@ let timerInterval = null;
     pauseTimer.disabled = true;
   };
 
+      resetTimer.onclick = () => {
+    if (!isAdmin()) return;
+
     if (!confirm("Bạn có chắc chắn muốn đặt lại đồng hồ thi đấu và kết thúc phiên trận đấu hiện tại?")) return;
 
-  clearInterval(timerInterval);
-  timerInterval = null;
+    clearInterval(timerInterval);
+    timerInterval = null;
 
-  elapsedSeconds = 0;
-  startedAt = null;
+    elapsedSeconds = 0;
+    startedAt = null;
 
-  clearLiveMatchDraft();
-  activeMatchSession = null;
+    clearLiveMatchDraft();
+    activeMatchSession = null;
 
-  $("activeMatchBar").classList.add("hidden");
-  $("matchDetailModal").classList.add("hidden");
+    $("activeMatchBar").classList.add("hidden");
+    $("matchDetailModal").classList.add("hidden");
 
-  modal.querySelector(".modal-card").classList.remove("score-fullscreen");
+    modal.querySelector(".modal-card").classList.remove("score-fullscreen");
 
-  updateTimer();
+    updateTimer();
 
-  startTimer.disabled = false;
-  pauseTimer.disabled = true;
-};
+    startTimer.disabled = false;
+    pauseTimer.disabled = true;
+  };
   if (!isAdmin()) {
     startTimer.classList.add("hidden");
     pauseTimer.classList.add("hidden");
