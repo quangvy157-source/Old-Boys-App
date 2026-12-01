@@ -5497,9 +5497,12 @@ title.className = "match-detail-title";
   cameraVideo.muted = true;
   cameraVideo.playsInline = true;
   cameraVideo.style.width = "100%";
-  cameraVideo.style.borderRadius = "12px";
-  cameraVideo.style.background = "#000";
-  cameraVideo.style.display = "none";
+cameraVideo.style.aspectRatio = "16 / 9";
+cameraVideo.style.objectFit = "cover";
+cameraVideo.style.height = "auto";
+cameraVideo.style.borderRadius = "12px";
+cameraVideo.style.background = "#000";
+cameraVideo.style.display = "none";
 
   const cameraStatus = document.createElement("div");
   cameraStatus.textContent = "Camera chưa được bật";
