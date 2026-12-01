@@ -5634,17 +5634,22 @@ cameraVideo.style.display = "none";
           if (videoBlob.size > 0) {
             const extension = fileType.includes("mp4") ? "mp4" : "webm";
             const videoUrl = URL.createObjectURL(videoBlob);
-            const downloadLink = document.createElement("a");
+const downloadLink = document.createElement("a");
 
-            downloadLink.href = videoUrl;
-            downloadLink.download =
-              "old-boys-" + Date.now() + "." + extension;
+downloadLink.href = videoUrl;
+downloadLink.download =
+  "old-boys-" + Date.now() + "." + extension;
+downloadLink.textContent = "TẢI VIDEO VỀ TỆP";
+downloadLink.style.display = "block";
+downloadLink.style.margin = "12px 0";
+downloadLink.style.padding = "14px";
+downloadLink.style.textAlign = "center";
+downloadLink.style.background = "#ff8a00";
+downloadLink.style.color = "#ffffff";
+downloadLink.style.borderRadius = "10px";
+downloadLink.style.fontWeight = "bold";
 
-            document.body.appendChild(downloadLink);
-            downloadLink.click();
-            downloadLink.remove();
-
-            setTimeout(() => URL.revokeObjectURL(videoUrl), 60000);
+cameraPanel.appendChild(downloadLink);
 
             recordingStatus.textContent =
               "Đã quay xong · " +
