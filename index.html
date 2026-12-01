@@ -2036,6 +2036,73 @@ header .sub{
 #app{
   padding-bottom:calc(100px + env(safe-area-inset-bottom));
 }
+ /* OLD BOYS DESKTOP SIDEBAR */
+@media (min-width: 900px){
+  body{
+    padding:20px 28px;
+  }
+
+  .wrap{
+    width:100%;
+    max-width:1500px;
+  }
+
+  #app{
+    display:grid;
+    grid-template-columns:220px minmax(0,1fr);
+    column-gap:22px;
+    align-items:start;
+    padding-bottom:24px;
+  }
+
+  #app > :not(.bottom-nav){
+    grid-column:2;
+    min-width:0;
+    width:100%;
+  }
+
+  .bottom-nav{
+    position:sticky;
+    top:20px;
+    left:auto;
+    bottom:auto;
+    transform:none;
+    grid-column:1;
+    grid-row:1 / span 30;
+    width:220px;
+    max-width:none;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:7px;
+    padding:14px 10px;
+    border:1px solid rgba(183,255,54,.12);
+    border-radius:14px;
+  }
+
+  .bottom-nav button{
+    flex-direction:row;
+    justify-content:flex-start;
+    gap:12px;
+    padding:13px 14px;
+    font-size:13px;
+    text-align:left;
+  }
+
+  .bottom-nav button svg{
+    width:20px;
+    height:20px;
+    flex-shrink:0;
+  }
+
+  .bottom-nav button.active::before{
+    top:50%;
+    left:0;
+    transform:translateY(-50%);
+    width:3px;
+    height:22px;
+  }
+}
 </style>
 </head>
 <body>
