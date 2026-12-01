@@ -5514,60 +5514,44 @@ cameraVideo.style.display = "none";
   cameraButton.className = "secondary";
   cameraButton.textContent = "MỞ CAMERA";
 
+  
   let cameraStream = null;
+  let mediaRecorder = null;
+  let recordedChunks = [];
 
-  cameraButton.onclick = async () => {
-    if (!isAdmin()) return;
+  const recordingStatus = document.createElement("div");
+  recordingStatus.textContent = "Chưa quay video";
+  recordingStatus.style.margin = "10px 0";
+  recordingStatus.style.fontSize = "13px";
 
-    if (!navigator.mediaDevices?.getUserMedia) {
-      cameraStatus.textContent = "Trình duyệt không hỗ trợ camera.";
-      return;
-    }
+  const recordButton = document.createElement("button");
+  recordButton.type = "button";
+  recordButton.className = "primary";
+  recordButton.textContent = "BẮT ĐẦU QUAY";
+  recordButton.disabled = true;
 
-    cameraButton.disabled = true;
-    cameraStatus.textContent = "Đang kết nối camera...";
-
-    try {
-      cameraStream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: { ideal: "environment" },
-          width: { ideal: 1920 },
-          height: { ideal: 1080 },
-          frameRate: { ideal: 30, max: 30 }
-        },
-        audio: true
-      });
-
-      cameraVideo.srcObject = cameraStream;
-      cameraVideo.style.display = "block";
-      await cameraVideo.play();
-
-      const settings = cameraStream.getVideoTracks()[0].getSettings();
-
-      cameraStatus.textContent =
-        "Camera đã bật · " +
-        (settings.width || "?") + " × " +
-        (settings.height || "?") + " · " +
-        (settings.frameRate || "?") + " FPS";
-
-      cameraButton.textContent = "TẮT CAMERA";
-      cameraButton.disabled = false;
-    } catch (error) {
-      cameraStatus.textContent = "Không mở được camera: " + error.message;
-      cameraButton.disabled = false;
-    }
-  };
+  const stopButton = document.createElement("button");
+  stopButton.type = "button";
+  stopButton.className = "secondary";
+  stopButton.textContent = "KẾT THÚC QUAY";
+  stopButton.disabled = true;
 
   cameraButton.onclick = async () => {
     if (!isAdmin()) return;
 
     if (cameraStream) {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        recordingStatus.textContent = "Hãy kết thúc video trước khi tắt camera.";
+        return;
+      }
+
       cameraStream.getTracks().forEach(track => track.stop());
       cameraStream = null;
       cameraVideo.srcObject = null;
       cameraVideo.style.display = "none";
       cameraStatus.textContent = "Camera đã tắt";
       cameraButton.textContent = "MỞ CAMERA";
+      recordButton.disabled = true;
       return;
     }
 
@@ -5593,7 +5577,7 @@ cameraVideo.style.display = "none";
       cameraVideo.srcObject = cameraStream;
       cameraVideo.style.display = "block";
       await cameraVideo.play();
-      
+
       const settings = cameraStream.getVideoTracks()[0].getSettings();
 
       cameraStatus.textContent =
@@ -5603,6 +5587,7 @@ cameraVideo.style.display = "none";
         (settings.frameRate || "?") + " FPS";
 
       cameraButton.textContent = "TẮT CAMERA";
+      recordButton.disabled = false;
       cameraButton.disabled = false;
     } catch (error) {
       cameraStatus.textContent = "Không mở được camera: " + error.message;
@@ -5610,18 +5595,127 @@ cameraVideo.style.display = "none";
     }
   };
 
+  recordButton.onclick = () => {
+    if (!isAdmin() || !cameraStream) return;
+
+    if (!mediaRecorder || mediaRecorder.state === "inactive") {
+      if (!window.MediaRecorder) {
+        recordingStatus.textContent = "Trình duyệt không hỗ trợ quay video.";
+        return;
+      }
+
+      recordedChunks = [];
+
+      const mimeTypes = [
+        "video/mp4",
+        "video/webm;codecs=vp8,opus",
+        "video/webm"
+      ];
+
+      const supportedType = mimeTypes.find(type =>
+        MediaRecorder.isTypeSupported(type)
+      );
+
+      try {
+        mediaRecorder = supportedType
+          ? new MediaRecorder(cameraStream, { mimeType: supportedType })
+          : new MediaRecorder(cameraStream);
+
+        mediaRecorder.ondataavailable = event => {
+          if (event.data && event.data.size > 0) {
+            recordedChunks.push(event.data);
+          }
+        };
+
+        mediaRecorder.onstop = () => {
+          const fileType = mediaRecorder.mimeType || "video/webm";
+          const videoBlob = new Blob(recordedChunks, { type: fileType });
+
+          if (videoBlob.size > 0) {
+            const extension = fileType.includes("mp4") ? "mp4" : "webm";
+            const videoUrl = URL.createObjectURL(videoBlob);
+            const downloadLink = document.createElement("a");
+
+            downloadLink.href = videoUrl;
+            downloadLink.download =
+              "old-boys-" + Date.now() + "." + extension;
+
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            downloadLink.remove();
+
+            setTimeout(() => URL.revokeObjectURL(videoUrl), 60000);
+
+            recordingStatus.textContent =
+              "Đã quay xong · " +
+              (videoBlob.size / 1024 / 1024).toFixed(1) + " MB";
+          } else {
+            recordingStatus.textContent = "Video không có dữ liệu.";
+          }
+
+          recordButton.textContent = "BẮT ĐẦU QUAY";
+          stopButton.disabled = true;
+        };
+
+        mediaRecorder.onerror = () => {
+          recordingStatus.textContent = "Có lỗi trong quá trình quay video.";
+          recordButton.disabled = true;
+          stopButton.disabled = true;
+        };
+
+        mediaRecorder.start(1000);
+
+        recordButton.textContent = "TẠM DỪNG QUAY";
+        stopButton.disabled = false;
+        recordingStatus.textContent = "ĐANG QUAY VIDEO...";
+      } catch (error) {
+        recordingStatus.textContent = "Không thể bắt đầu quay: " + error.message;
+      }
+
+      return;
+    }
+
+    if (mediaRecorder.state === "recording") {
+      mediaRecorder.pause();
+      recordButton.textContent = "TIẾP TỤC QUAY";
+      recordingStatus.textContent = "ĐANG TẠM DỪNG";
+    } else if (mediaRecorder.state === "paused") {
+      mediaRecorder.resume();
+      recordButton.textContent = "TẠM DỪNG QUAY";
+      recordingStatus.textContent = "ĐANG QUAY VIDEO...";
+    }
+  };
+
+  stopButton.onclick = () => {
+    if (
+      mediaRecorder &&
+      mediaRecorder.state !== "inactive"
+    ) {
+      mediaRecorder.stop();
+      recordingStatus.textContent = "Đang hoàn tất video...";
+      recordButton.disabled = true;
+      stopButton.disabled = true;
+      recordButton.textContent = "BẮT ĐẦU QUAY";
+      recordButton.disabled = false;
+    }
+  };
+
+
   if (!isAdmin()) {
     cameraButton.classList.add("hidden");
   }
 
     cameraPanel.append(
-    cameraTitle,
-    cameraVideo,
-    cameraStatus,
-    cameraButton
-  );
+  cameraTitle,
+  cameraVideo,
+  cameraStatus,
+  cameraButton,
+  recordingStatus,
+  recordButton,
+  stopButton
+);
   content.appendChild(cameraPanel);
-  const timerPanel = document.createElement("div");
+  content timerPanel = document.createElement("div");
   timerPanel.className = "match-timer-panel";
   const fullscreenButton = document.createElement("button");
   fullscreenButton.type = "button";
