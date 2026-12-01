@@ -5508,35 +5508,7 @@ cameraVideo.style.display = "none";
   cameraStatus.textContent = "Camera chưa được bật";
   cameraStatus.style.margin = "10px 0";
   cameraStatus.style.fontSize = "13px";
-  const cameraZoomLabel = document.createElement("label");
-  cameraZoomLabel.textContent = "ZOOM CAMERA";
-  cameraZoomLabel.style.display = "none";
-  cameraZoomLabel.style.fontSize = "13px";
-  cameraZoomLabel.style.marginTop = "12px";
-
-  const cameraZoom = document.createElement("input");
-  cameraZoom.type = "range";
-  cameraZoom.min = "1";
-  cameraZoom.max = "1";
-  cameraZoom.step = "0.1";
-  cameraZoom.value = "1";
-  cameraZoom.style.width = "100%";
-  cameraZoom.style.display = "none";
-
-  cameraZoom.oninput = async () => {
-    if (!cameraStream) return;
-
-    try {
-      const track = cameraStream.getVideoTracks()[0];
-      await track.applyConstraints({
-        advanced: [{ zoom: Number(cameraZoom.value) }]
-      });
-      cameraZoomLabel.textContent =
-        "ZOOM CAMERA · " + Number(cameraZoom.value).toFixed(1) + "x";
-    } catch (error) {
-      cameraStatus.textContent = "Không điều chỉnh được zoom trên camera này.";
-    }
-  };
+  
   const cameraButton = document.createElement("button");
   cameraButton.type = "button";
   cameraButton.className = "secondary";
@@ -5621,25 +5593,7 @@ cameraVideo.style.display = "none";
       cameraVideo.srcObject = cameraStream;
       cameraVideo.style.display = "block";
       await cameraVideo.play();
-      const cameraTrack = cameraStream.getVideoTracks()[0];
-      const cameraCapabilities = cameraTrack.getCapabilities();
-
-      if (cameraCapabilities.zoom) {
-        cameraZoom.min = cameraCapabilities.zoom.min;
-        cameraZoom.max = cameraCapabilities.zoom.max;
-        cameraZoom.step = cameraCapabilities.zoom.step || 0.1;
-        cameraZoom.value =
-          cameraTrack.getSettings().zoom || cameraCapabilities.zoom.min;
-
-        cameraZoomLabel.textContent =
-          "ZOOM CAMERA · " + Number(cameraZoom.value).toFixed(1) + "x";
-
-        cameraZoomLabel.style.display = "block";
-        cameraZoom.style.display = "block";
-      } else {
-        cameraZoomLabel.textContent = "Camera này không hỗ trợ điều khiển zoom";
-        cameraZoomLabel.style.display = "block";
-      }
+      
       const settings = cameraStream.getVideoTracks()[0].getSettings();
 
       cameraStatus.textContent =
@@ -5660,14 +5614,12 @@ cameraVideo.style.display = "none";
     cameraButton.classList.add("hidden");
   }
 
-  cameraPanel.append(
-  cameraTitle,
-  cameraVideo,
-  cameraStatus,
-  cameraZoomLabel,
-  cameraZoom,
-  cameraButton
-);
+    cameraPanel.append(
+    cameraTitle,
+    cameraVideo,
+    cameraStatus,
+    cameraButton
+  );
   content.appendChild(cameraPanel);
   const timerPanel = document.createElement("div");
   timerPanel.className = "match-timer-panel";
