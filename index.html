@@ -5485,6 +5485,134 @@ title.className = "match-detail-title";
  boxB.append(labelB,scoreB);
  board.append(boxA,boxB);
  content.appendChild(board);
+   const cameraPanel = document.createElement("div");
+  cameraPanel.className = "match-timer-panel";
+
+  const cameraTitle = document.createElement("div");
+  cameraTitle.textContent = "GHI HÌNH TRẬN ĐẤU";
+  cameraTitle.className = "match-timer-label";
+
+  const cameraVideo = document.createElement("video");
+  cameraVideo.autoplay = true;
+  cameraVideo.muted = true;
+  cameraVideo.playsInline = true;
+  cameraVideo.style.width = "100%";
+  cameraVideo.style.borderRadius = "12px";
+  cameraVideo.style.background = "#000";
+  cameraVideo.style.display = "none";
+
+  const cameraStatus = document.createElement("div");
+  cameraStatus.textContent = "Camera chưa được bật";
+  cameraStatus.style.margin = "10px 0";
+  cameraStatus.style.fontSize = "13px";
+
+  const cameraButton = document.createElement("button");
+  cameraButton.type = "button";
+  cameraButton.className = "secondary";
+  cameraButton.textContent = "MỞ CAMERA";
+
+  let cameraStream = null;
+
+  cameraButton.onclick = async () => {
+    if (!isAdmin()) return;
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      cameraStatus.textContent = "Trình duyệt không hỗ trợ camera.";
+      return;
+    }
+
+    cameraButton.disabled = true;
+    cameraStatus.textContent = "Đang kết nối camera...";
+
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+          frameRate: { ideal: 30, max: 30 }
+        },
+        audio: true
+      });
+
+      cameraVideo.srcObject = cameraStream;
+      cameraVideo.style.display = "block";
+      await cameraVideo.play();
+
+      const settings = cameraStream.getVideoTracks()[0].getSettings();
+
+      cameraStatus.textContent =
+        "Camera đã bật · " +
+        (settings.width || "?") + " × " +
+        (settings.height || "?") + " · " +
+        (settings.frameRate || "?") + " FPS";
+
+      cameraButton.textContent = "TẮT CAMERA";
+      cameraButton.disabled = false;
+    } catch (error) {
+      cameraStatus.textContent = "Không mở được camera: " + error.message;
+      cameraButton.disabled = false;
+    }
+  };
+
+  cameraButton.onclick = async () => {
+    if (!isAdmin()) return;
+
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(track => track.stop());
+      cameraStream = null;
+      cameraVideo.srcObject = null;
+      cameraVideo.style.display = "none";
+      cameraStatus.textContent = "Camera đã tắt";
+      cameraButton.textContent = "MỞ CAMERA";
+      return;
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      cameraStatus.textContent = "Trình duyệt không hỗ trợ camera.";
+      return;
+    }
+
+    cameraButton.disabled = true;
+    cameraStatus.textContent = "Đang kết nối camera...";
+
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+          frameRate: { ideal: 30, max: 30 }
+        },
+        audio: true
+      });
+
+      cameraVideo.srcObject = cameraStream;
+      cameraVideo.style.display = "block";
+      await cameraVideo.play();
+
+      const settings = cameraStream.getVideoTracks()[0].getSettings();
+
+      cameraStatus.textContent =
+        "Camera đã bật · " +
+        (settings.width || "?") + " × " +
+        (settings.height || "?") + " · " +
+        (settings.frameRate || "?") + " FPS";
+
+      cameraButton.textContent = "TẮT CAMERA";
+      cameraButton.disabled = false;
+    } catch (error) {
+      cameraStatus.textContent = "Không mở được camera: " + error.message;
+      cameraButton.disabled = false;
+    }
+  };
+
+  if (!isAdmin()) {
+    cameraButton.classList.add("hidden");
+  }
+
+  cameraPanel.append(cameraTitle, cameraVideo, cameraStatus, cameraButton);
+  content.appendChild(cameraPanel);
   const timerPanel = document.createElement("div");
   timerPanel.className = "match-timer-panel";
   const fullscreenButton = document.createElement("button");
