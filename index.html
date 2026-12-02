@@ -5775,7 +5775,10 @@ cameraPanel.appendChild(downloadLink);
           stopButton.disabled = true;
         };
 
-        mediaRecorder.start();
+        recordingElapsedSeconds = 0;
+recordingStartedAt = Date.now();
+
+mediaRecorder.start();
 
         recordButton.textContent = "TẠM DỪNG QUAY";
         stopButton.disabled = false;
@@ -5788,12 +5791,19 @@ cameraPanel.appendChild(downloadLink);
     }
 
     if (mediaRecorder.state === "recording") {
-      mediaRecorder.pause();
-      recordButton.textContent = "TIẾP TỤC QUAY";
+      recordingElapsedSeconds += Math.floor(
+  (Date.now() - recordingStartedAt) / 1000
+);
+recordingStartedAt = null;
+
+mediaRecorder.pause();
+recordButton.textContent = "TIẾP TỤC QUAY";
       recordingStatus.textContent = "ĐANG TẠM DỪNG";
     } else if (mediaRecorder.state === "paused") {
-      mediaRecorder.resume();
-      recordButton.textContent = "TẠM DỪNG QUAY";
+      recordingStartedAt = Date.now();
+
+mediaRecorder.resume();
+recordButton.textContent = "TẠM DỪNG QUAY";
       recordingStatus.textContent = "ĐANG QUAY VIDEO...";
     }
   };
@@ -5803,8 +5813,15 @@ cameraPanel.appendChild(downloadLink);
       mediaRecorder &&
       mediaRecorder.state !== "inactive"
     ) {
-      mediaRecorder.stop();
-      recordingStatus.textContent = "Đang hoàn tất video...";
+      if (recordingStartedAt !== null) {
+  recordingElapsedSeconds += Math.floor(
+    (Date.now() - recordingStartedAt) / 1000
+  );
+  recordingStartedAt = null;
+}
+
+mediaRecorder.stop();
+recordingStatus.textContent = "Đang hoàn tất video...";
       recordButton.disabled = true;
       stopButton.disabled = true;
       recordButton.textContent = "BẮT ĐẦU QUAY";
