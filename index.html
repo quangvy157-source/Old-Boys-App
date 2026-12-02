@@ -5522,7 +5522,25 @@ const cameraContext = cameraCanvas.getContext("2d");
 let scoreboardAnimationFrame = null;
 
 cameraStage.append(cameraVideo, cameraCanvas);
+let recordingElapsedSeconds = 0;
+let recordingStartedAt = null;
 
+const getRecordingTime = () => {
+  const totalSeconds = recordingElapsedSeconds +
+    (recordingStartedAt !== null
+      ? Math.floor((Date.now() - recordingStartedAt) / 1000)
+      : 0);
+
+  const minutes = String(
+    Math.floor(totalSeconds / 60)
+  ).padStart(2, "0");
+
+  const seconds = String(
+    totalSeconds % 60
+  ).padStart(2, "0");
+
+  return minutes + ":" + seconds;
+};
 const drawScoreboardPreview = () => {
   if (cameraStream && cameraVideo.readyState >= 2) {
     cameraContext.drawImage(
@@ -5559,7 +5577,9 @@ const drawScoreboardPreview = () => {
     cameraContext.fillText("LIVE MATCH", 78, 160);
 
     cameraContext.fillStyle = "#D8FF36";
-    cameraContext.fillText("00:00", 310, 160);
+    cameraContext.fillText(
+  getRecordingTime(), 310, 160
+);
   }
 
   scoreboardAnimationFrame =
