@@ -5649,72 +5649,107 @@ const drawScoreboardPreview = () => {
       boardX + 25, 192, boardW - 50, 2
     );
 
-    // KHU VUC GOAL NAM TRONG CHINH BANG TI SO
-    if (goalActive) {
-      const slide = easeOut(clamp(elapsed / 500));
-      const pulse = 0.75 + Math.sin(elapsed / 90) * 0.15;
+    // GOAL ANIMATION - EPL INSPIRED
+if (goalActive) {
+  const t = elapsed;
 
-      cameraContext.save();
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const easeOut = (v) => 1 - Math.pow(1 - v, 3);
 
-      // DAI GOAL TRUOT TU BEN TRAI
-      cameraContext.globalAlpha = slide;
-      cameraContext.fillStyle =
-        "rgba(216,255,54,0.16)";
+  cameraContext.save();
 
-      cameraContext.fillRect(
-        boardX + 8,
-        198,
-        (boardW - 8) * slide,
-        76
-      );
+  // NEN DAI GOAL
+  cameraContext.fillStyle = "#D8FF36";
+  cameraContext.globalAlpha = 0.96;
+  cameraContext.fillRect(
+    boardX + 8, 198, boardW - 8, 76
+  );
 
-      // DUONG NEON CHAY NGANG
-      cameraContext.fillStyle = "#D8FF36";
-      cameraContext.fillRect(
-        boardX + 8,
-        198,
-        (boardW - 8) * slide,
-        4
-      );
+  cameraContext.globalAlpha = 1;
 
-      // CHU GOAL
-      cameraContext.save();
-      cameraContext.globalAlpha = slide;
-      cameraContext.textAlign = "left";
-      cameraContext.font =
-        "italic 900 43px 'Arial Black', Impact";
-      cameraContext.fillStyle = "#D8FF36";
-      cameraContext.shadowColor = "#D8FF36";
-      cameraContext.shadowBlur = 18 * pulse;
+  // DUONG NHAN DIEN
+  cameraContext.fillStyle = "#FFFFFF";
+  cameraContext.fillRect(
+    boardX + 8, 198, boardW - 8, 3
+  );
 
-      cameraContext.fillText(
-        "GOAL",
-        boardX + 30 - (1 - slide) * 100,
-        253
-      );
-      cameraContext.restore();
+  // GIAI DOAN 1: GOOOOOOOAL CHAY TU PHAI SANG TRAI
+  if (t < 1250) {
+    const progress = easeOut(clamp(t / 1150));
 
-      // TEN CAU THU VA PHUT GHI BAN
-      const infoProgress =
-        easeOut(clamp((elapsed - 300) / 550));
+    cameraContext.save();
+    cameraContext.textAlign = "center";
+    cameraContext.textBaseline = "middle";
+    cameraContext.font =
+      "italic 900 88px 'Arial Black', Impact";
+    cameraContext.fillStyle = "#071008";
 
-      cameraContext.save();
-      cameraContext.globalAlpha = infoProgress;
-      cameraContext.textAlign = "left";
-      cameraContext.font =
-        "900 22px 'Arial Black', Arial";
-      cameraContext.fillStyle = "#FFFFFF";
+    const startX = boardX + boardW + 400;
+    const endX = boardX + 350;
+    const x = startX + (endX - startX) * progress;
 
-      cameraContext.fillText(
-        goalOverlayText.toUpperCase(),
-        boardX + 190 + (1 - infoProgress) * 65,
-        242,
-        475
-      );
-      cameraContext.restore();
+    cameraContext.fillText(
+      "GOOOOOOOAL",
+      x,
+      238
+    );
 
-      cameraContext.restore();
-    }
+    cameraContext.restore();
+  }
+
+  // GIAI DOAN 2: THU GON THANH GOAL
+  if (t >= 1050 && t < 1650) {
+    const progress = easeOut(
+      clamp((t - 1050) / 400)
+    );
+
+    cameraContext.save();
+    cameraContext.globalAlpha = progress;
+    cameraContext.textAlign = "left";
+    cameraContext.textBaseline = "middle";
+    cameraContext.font =
+      "italic 900 42px 'Arial Black', Impact";
+    cameraContext.fillStyle = "#071008";
+
+    cameraContext.translate(
+      boardX + 28,
+      238
+    );
+    cameraContext.scale(
+      0.7 + 0.3 * progress,
+      0.7 + 0.3 * progress
+    );
+
+    cameraContext.fillText("GOAL", 0, 0);
+    cameraContext.restore();
+  }
+
+  // GIAI DOAN 3: TEN, SO AO VA PHUT GHI BAN
+  if (t >= 1550) {
+    const progress = easeOut(
+      clamp((t - 1550) / 450)
+    );
+
+    cameraContext.save();
+    cameraContext.globalAlpha = progress;
+    cameraContext.textAlign = "left";
+    cameraContext.textBaseline = "middle";
+    cameraContext.font =
+      "900 22px 'Arial Black', Arial";
+    cameraContext.fillStyle = "#071008";
+
+    cameraContext.fillText(
+      goalOverlayText.toUpperCase(),
+      boardX + 190 + (1 - progress) * 90,
+      238,
+      475
+    );
+
+    cameraContext.restore();
+  }
+
+  cameraContext.restore();
+}
 
   // DONG HO TRAN DAU
 cameraContext.save();
