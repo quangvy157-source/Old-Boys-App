@@ -6356,7 +6356,9 @@ const entry={
 
     entry.value++;
     entry.events.push(minute);
-
+showGoalOverlay(
+  name.textContent + " · " + minute + "' ⚽"
+);
     count.textContent=entry.value;
     refresh();
        if (activeMatchSession) {
@@ -6376,7 +6378,9 @@ ownGoalPlus.onclick=()=>{
   const minute=Math.max(1,Math.floor(seconds/60));
 
   entry.ownGoalEvents.push(minute);
-
+showGoalOverlay(
+  name.textContent + " · " + minute + "' OG"
+);
   refresh();
 
   if (activeMatchSession) {
