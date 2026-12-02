@@ -6429,7 +6429,8 @@ const entry={
     entry.value++;
     entry.events.push(minute);
 showGoalOverlay(
-  name.textContent + " · " + minute + "' ⚽"
+  name.textContent + " · " + minute + "' ⚽",
+  p.photo_url
 );
     count.textContent=entry.value;
     refresh();
@@ -6451,7 +6452,8 @@ ownGoalPlus.onclick=()=>{
 
   entry.ownGoalEvents.push(minute);
 showGoalOverlay(
-  name.textContent + " · " + minute + "' OG"
+  name.textContent + " · " + minute + "' OG",
+  p.photo_url
 );
   refresh();
 
