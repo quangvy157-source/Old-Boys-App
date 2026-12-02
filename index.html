@@ -5682,72 +5682,48 @@ if (goalActive) {
   );
   cameraContext.clip();
 
-  // CHU GOOOOOOAL CHAY HET THANH
-  const sweep = easeInOut(clamp(t / 1400));
+  // CHU GOOOOOOAAAL CHAY TU PHAI SANG TRAI
+  const goalWord = "GOOOOOOOOAAAL";
+
+  cameraContext.save();
+  cameraContext.font =
+    "italic 900 92px 'Barlow Condensed', sans-serif";
+
+  const goalWidth =
+    cameraContext.measureText(goalWord).width;
 
   const startX = boardX + boardW + 20;
-  const endX = boardX + 28;
-  const sweepX = startX + (endX - startX) * sweep;
+  const endX = boardX + 8 - goalWidth - 20;
 
-  if (t < 1400) {
-    cameraContext.save();
+  const sweepProgress = easeInOut(
+    clamp(t / 2500)
+  );
+
+  const sweepX =
+    startX + (endX - startX) * sweepProgress;
+
+  if (t < 2500) {
     cameraContext.textAlign = "left";
     cameraContext.textBaseline = "middle";
-    cameraContext.font =
-      "italic 900 88px 'Barlow Condensed', sans-serif";
     cameraContext.fillStyle = "#101810";
 
     cameraContext.fillText(
-      "GOOOOOOOAL",
+      goalWord,
       sweepX,
       238
     );
-
-    cameraContext.restore();
   }
 
-  // CHU DAI CONG LEN VA THU GON
-  const morph = easeInOut(
-    clamp((t - 1250) / 850)
+  cameraContext.restore();
+
+  // GOAL NHO HIEN LEN
+  const goalProgress = easeOut(
+    clamp((t - 2500) / 500)
   );
 
-  if (t >= 1250) {
-    const x =
-      boardX + 28 + Math.sin(Math.PI * morph) * 65;
-
-    const y =
-      238 - Math.sin(Math.PI * morph) * 28;
-
+  if (t >= 2500) {
     cameraContext.save();
-    cameraContext.translate(x, y);
-    cameraContext.rotate(
-      -0.16 * Math.sin(Math.PI * morph)
-    );
-    cameraContext.scale(
-      1 - 0.62 * morph,
-      1 - 0.48 * morph
-    );
-
-    cameraContext.textAlign = "left";
-    cameraContext.textBaseline = "middle";
-    cameraContext.font =
-      "italic 900 88px 'Barlow Condensed', sans-serif";
-    cameraContext.fillStyle = "#101810";
-    cameraContext.globalAlpha =
-      1 - easeOut(clamp((morph - 0.55) / 0.45));
-
-    cameraContext.fillText(
-      "GOOOOOOOAL",
-      0,
-      0
-    );
-    cameraContext.restore();
-
-    // GOAL CO DINH BEN TRAI
-    cameraContext.save();
-    cameraContext.globalAlpha =
-      easeOut(clamp((morph - 0.55) / 0.45));
-
+    cameraContext.globalAlpha = goalProgress;
     cameraContext.textAlign = "left";
     cameraContext.textBaseline = "middle";
     cameraContext.font =
@@ -5759,21 +5735,22 @@ if (goalActive) {
       boardX + 28,
       238
     );
+
     cameraContext.restore();
   }
 
-  // TEN CAU THU VA SO PHUT DI VAO HAI HUONG
+  // TEN CAU THU VA SO PHUT DI VAO
   const infoProgress = easeOut(
-    clamp((t - 1550) / 700)
+    clamp((t - 3000) / 700)
   );
 
-  if (t >= 1550) {
+  if (t >= 3000) {
     cameraContext.save();
     cameraContext.textBaseline = "middle";
     cameraContext.fillStyle = "#101810";
+    cameraContext.globalAlpha = infoProgress;
 
     // TEN CAU THU TU BEN TRAI
-    cameraContext.globalAlpha = infoProgress;
     cameraContext.textAlign = "left";
     cameraContext.font =
       "800 23px 'Barlow', sans-serif";
@@ -5785,7 +5762,7 @@ if (goalActive) {
       330
     );
 
-    // PHUT GHI BAN TU BEN PHAI
+    // SO PHUT TU BEN PHAI
     cameraContext.textAlign = "right";
     cameraContext.font =
       "800 27px 'Barlow Condensed', sans-serif";
@@ -5804,7 +5781,6 @@ if (goalActive) {
   cameraContext.restore();
   cameraContext.restore();
 }
-
   // DONG HO TRAN DAU
 cameraContext.save();
 cameraContext.textAlign = "center";
