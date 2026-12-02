@@ -5869,6 +5869,10 @@ recordButton.textContent = "TẠM DỪNG QUAY";
   recordingStartedAt = null;
 }
 
+if (mediaRecorder.state === "recording") {
+  mediaRecorder.requestData();
+}
+
 mediaRecorder.stop();
 recordingStatus.textContent = "Đang hoàn tất video...";
       recordButton.disabled = true;
