@@ -5649,131 +5649,159 @@ const drawScoreboardPreview = () => {
       boardX + 25, 192, boardW - 50, 2
     );
 
-  // GOAL ANIMATION - CURVE & MERGE
+  // GOAL ANIMATION - OLD BOYS PREMIUM
 if (goalActive) {
   const t = elapsed;
+
   const clamp = (v) => Math.max(0, Math.min(1, v));
-  const easeOut = (v) => 1 - Math.pow(1 - v, 3);
+
+  const easeInOut = (v) =>
+    v < 0.5
+      ? 4 * v * v * v
+      : 1 - Math.pow(-2 * v + 2, 3) / 2;
+
+  const easeOut = (v) =>
+    1 - Math.pow(1 - v, 4);
+
+  const infoParts = goalOverlayText.split(" · ");
+  const scorerText = infoParts[0] || goalOverlayText;
+  const minuteText = infoParts.slice(1).join(" · ");
 
   cameraContext.save();
 
   // THANH GOAL
   cameraContext.fillStyle = "#D8FF36";
-  cameraContext.globalAlpha = 0.96;
   cameraContext.fillRect(
     boardX + 8, 198, boardW - 8, 76
   );
 
-  cameraContext.globalAlpha = 1;
-  cameraContext.fillStyle = "#FFFFFF";
-  cameraContext.fillRect(
-    boardX + 8, 198, boardW - 8, 3
+  cameraContext.save();
+  cameraContext.beginPath();
+  cameraContext.rect(
+    boardX + 8, 201, boardW - 8, 73
   );
+  cameraContext.clip();
 
-  // GIAI DOAN 1: GOOOOOOAL CHAY TU PHAI SANG TRAI
-  const travel = easeOut(clamp(t / 1050));
+  // CHU GOOOOOOAL CHAY HET THANH
+  const sweep = easeInOut(clamp(t / 1400));
 
-  const startX = boardX + boardW + 400;
-  const endX = boardX + 390;
-  const travelX = startX + (endX - startX) * travel;
+  const startX = boardX + boardW + 20;
+  const endX = boardX + 28;
+  const sweepX = startX + (endX - startX) * sweep;
 
-  if (t < 1050) {
+  if (t < 1400) {
     cameraContext.save();
-    cameraContext.textAlign = "center";
+    cameraContext.textAlign = "left";
     cameraContext.textBaseline = "middle";
     cameraContext.font =
-      "italic 900 88px 'Arial Black', Impact";
-    cameraContext.fillStyle = "#071008";
+      "italic 900 88px 'Barlow Condensed', sans-serif";
+    cameraContext.fillStyle = "#101810";
 
     cameraContext.fillText(
       "GOOOOOOOAL",
-      travelX,
+      sweepX,
       238
     );
 
     cameraContext.restore();
   }
 
-  // GIAI DOAN 2: CHU GOAL CONG VA THU GON
-  if (t >= 850) {
-    const p = easeOut(clamp((t - 1050) / 850));
+  // CHU DAI CONG LEN VA THU GON
+  const morph = easeInOut(
+    clamp((t - 1250) / 850)
+  );
 
-    const fromX = boardX + 390;
-    const toX = boardX + 28;
-    const controlX = boardX + 260;
-
+  if (t >= 1250) {
     const x =
-      Math.pow(1 - p, 2) * fromX +
-      2 * (1 - p) * p * controlX +
-      Math.pow(p, 2) * toX;
+      boardX + 28 + Math.sin(Math.PI * morph) * 65;
 
     const y =
-      Math.pow(1 - p, 2) * 238 +
-      2 * (1 - p) * p * 165 +
-      Math.pow(p, 2) * 238;
+      238 - Math.sin(Math.PI * morph) * 28;
 
     cameraContext.save();
     cameraContext.translate(x, y);
-    cameraContext.rotate(-0.22 * Math.sin(Math.PI * p));
+    cameraContext.rotate(
+      -0.16 * Math.sin(Math.PI * morph)
+    );
     cameraContext.scale(
-      1 - 0.52 * p,
-      1 - 0.38 * p
+      1 - 0.62 * morph,
+      1 - 0.48 * morph
     );
 
-    cameraContext.textAlign = "center";
-    cameraContext.textBaseline = "middle";
-    cameraContext.font =
-      "italic 900 88px 'Arial Black', Impact";
-    cameraContext.fillStyle = "#071008";
-    cameraContext.globalAlpha =
-      1 - clamp((p - 0.65) / 0.35);
-
-    cameraContext.fillText("GOOOOOOOAL", 0, 0);
-    cameraContext.restore();
-
-    // GOAL THU GON XUAT HIEN LIEN MACH
-    const goalProgress = clamp((p - 0.65) / 0.35);
-
-    cameraContext.save();
-    cameraContext.globalAlpha = goalProgress;
     cameraContext.textAlign = "left";
     cameraContext.textBaseline = "middle";
     cameraContext.font =
-      "italic 900 42px 'Arial Black', Impact";
-    cameraContext.fillStyle = "#071008";
+      "italic 900 88px 'Barlow Condensed', sans-serif";
+    cameraContext.fillStyle = "#101810";
+    cameraContext.globalAlpha =
+      1 - easeOut(clamp((morph - 0.55) / 0.45));
+
+    cameraContext.fillText(
+      "GOOOOOOOAL",
+      0,
+      0
+    );
+    cameraContext.restore();
+
+    // GOAL CO DINH BEN TRAI
+    cameraContext.save();
+    cameraContext.globalAlpha =
+      easeOut(clamp((morph - 0.55) / 0.45));
+
+    cameraContext.textAlign = "left";
+    cameraContext.textBaseline = "middle";
+    cameraContext.font =
+      "italic 900 42px 'Barlow Condensed', sans-serif";
+    cameraContext.fillStyle = "#101810";
 
     cameraContext.fillText(
       "GOAL",
       boardX + 28,
       238
     );
-
     cameraContext.restore();
   }
 
-  // GIAI DOAN 3: THONG TIN CAU THU DI VAO CUNG LUC
-  if (t >= 1150) {
-    const infoProgress =
-      easeOut(clamp((t - 1150) / 650));
+  // TEN CAU THU VA SO PHUT DI VAO HAI HUONG
+  const infoProgress = easeOut(
+    clamp((t - 1550) / 700)
+  );
 
+  if (t >= 1550) {
     cameraContext.save();
+    cameraContext.textBaseline = "middle";
+    cameraContext.fillStyle = "#101810";
+
+    // TEN CAU THU TU BEN TRAI
     cameraContext.globalAlpha = infoProgress;
     cameraContext.textAlign = "left";
-    cameraContext.textBaseline = "middle";
     cameraContext.font =
-      "900 22px 'Arial Black', Arial";
-    cameraContext.fillStyle = "#071008";
+      "800 23px 'Barlow', sans-serif";
 
     cameraContext.fillText(
-      goalOverlayText.toUpperCase(),
-      boardX + 190 + (1 - infoProgress) * 100,
+      scorerText.toUpperCase(),
+      boardX + 155 - (1 - infoProgress) * 180,
       238,
-      475
+      330
+    );
+
+    // PHUT GHI BAN TU BEN PHAI
+    cameraContext.textAlign = "right";
+    cameraContext.font =
+      "800 27px 'Barlow Condensed', sans-serif";
+
+    cameraContext.fillText(
+      minuteText.toUpperCase(),
+      boardX + boardW - 20 +
+        (1 - infoProgress) * 160,
+      238,
+      150
     );
 
     cameraContext.restore();
   }
 
+  cameraContext.restore();
   cameraContext.restore();
 }
 
