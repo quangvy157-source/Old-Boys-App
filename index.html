@@ -5622,27 +5622,60 @@ const drawScoreboardPreview = () => {
 
     cameraContext.textAlign = "left";
 
-    // THÔNG BÁO BÀN THẮNG / OG
+       // GOAL FLASH - PLAYER POSTER
     if (goalOverlayText && Date.now() < goalOverlayUntil) {
       const remaining = goalOverlayUntil - Date.now();
       const opacity = Math.min(1, remaining / 1000);
 
+      cameraContext.save();
       cameraContext.globalAlpha = opacity;
-      cameraContext.fillStyle = "rgba(5,9,12,0.92)";
-      cameraContext.fillRect(42, 195, 620, 72);
 
+      // KHUNG NỀN
+      cameraContext.fillStyle = "rgba(5,9,12,0.94)";
+      cameraContext.fillRect(42, 195, 620, 120);
+
+      // VIỀN NEON
       cameraContext.fillStyle = "#D8FF36";
-      cameraContext.fillRect(42, 195, 8, 72);
+      cameraContext.fillRect(42, 195, 9, 120);
 
+      // CHỮ GOAL
+      cameraContext.shadowColor = "#D8FF36";
+      cameraContext.shadowBlur = 18;
       cameraContext.font =
-        "italic 900 30px 'Arial Black', Arial, sans-serif";
+        "italic 900 48px 'Arial Black', Impact, sans-serif";
+      cameraContext.fillStyle = "#D8FF36";
+      cameraContext.fillText("GOAL!", 75, 250);
+
+      cameraContext.shadowBlur = 0;
+
+      // TÊN CẦU THỦ VÀ PHÚT GHI BÀN
+      cameraContext.font =
+        "bold 21px Arial, sans-serif";
       cameraContext.fillStyle = "#FFFFFF";
       cameraContext.fillText(
         goalOverlayText.toUpperCase(),
-        75, 241, 560
+        78, 287, 405
       );
 
-      cameraContext.globalAlpha = 1;
+      // ẢNH CẦU THỦ DẠNG KHUNG XÉO
+      if (goalOverlayImage) {
+        cameraContext.save();
+        cameraContext.beginPath();
+        cameraContext.moveTo(520, 180);
+        cameraContext.lineTo(662, 180);
+        cameraContext.lineTo(642, 315);
+        cameraContext.lineTo(500, 315);
+        cameraContext.closePath();
+        cameraContext.clip();
+
+        cameraContext.drawImage(
+          goalOverlayImage,
+          500, 180, 162, 135
+        );
+        cameraContext.restore();
+      }
+
+      cameraContext.restore();
     }
   }
 
