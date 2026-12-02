@@ -5577,6 +5577,7 @@ const drawScoreboardPreview = () => {
 
   
   let cameraStream = null;
+ let recordingStream = null;
   let mediaRecorder = null;
   let recordedChunks = [];
 
@@ -5687,9 +5688,21 @@ drawScoreboardPreview();
       );
 
       try {
-        mediaRecorder = supportedType
-          ? new MediaRecorder(cameraStream, { mimeType: supportedType })
-          : new MediaRecorder(cameraStream);
+        if (!cameraCanvas.captureStream) {
+  recordingStatus.textContent =
+    "Trình duyệt không hỗ trợ ghép bảng tỉ số vào video.";
+  return;
+}
+
+recordingStream = cameraCanvas.captureStream(30);
+
+cameraStream.getAudioTracks().forEach(track => {
+  recordingStream.addTrack(track);
+});
+
+mediaRecorder = supportedType
+  ? new MediaRecorder(recordingStream, { mimeType: supportedType })
+  : new MediaRecorder(recordingStream);
 
         mediaRecorder.ondataavailable = event => {
           if (event.data && event.data.size > 0) {
@@ -5698,6 +5711,10 @@ drawScoreboardPreview();
         };
 
         mediaRecorder.onstop = () => {
+         if (recordingStream) {
+  recordingStream.getVideoTracks().forEach(track => track.stop());
+  recordingStream = null;
+}
           const fileType = mediaRecorder.mimeType || "video/webm";
           const videoBlob = new Blob(recordedChunks, { type: fileType });
 
