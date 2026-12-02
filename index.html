@@ -5605,80 +5605,80 @@ const drawScoreboardPreview = () => {
     cameraContext.textAlign = "left";
 
       
-    // GOAL FLASH - FULL SCREEN IMPACT
+    
+    // GOAL ANIMATION - EXPANDING SCOREBOARD
     if (goalOverlayText && Date.now() < goalOverlayUntil) {
       const remaining = goalOverlayUntil - Date.now();
       const elapsed = 5000 - remaining;
-      const opacity = Math.min(1, remaining / 700);
-      const slide = Math.max(0, 1 - elapsed / 300) * 160;
-      const pulse = 0.85 + Math.sin(Date.now() / 90) * 0.15;
+      const expand = Math.min(1, elapsed / 450);
+      const ease = 1 - Math.pow(1 - expand, 3);
+      const opacity = Math.min(1, remaining / 600);
+      const pulse = 1 + Math.sin(Date.now() / 100) * 0.06;
+
+      const boardWidth = 620 + ease * 280;
+      const boardHeight = 90 + ease * 80;
 
       cameraContext.save();
-
-      // FLASH NEON TOAN MAN HINH
-      if (elapsed < 350) {
-        cameraContext.globalAlpha =
-          (1 - elapsed / 350) * 0.25;
-        cameraContext.fillStyle = "#D8FF36";
-        cameraContext.fillRect(0, 0, 1920, 1080);
-      }
-
       cameraContext.globalAlpha = opacity;
 
-      // NEN TOI CHIEM GAN TOAN CHIEU NGANG
-      cameraContext.fillStyle = "rgba(3,7,9,0.82)";
+      // NEN BANG TI SO MO RONG
+      cameraContext.fillStyle = "rgba(5,9,12,0.96)";
       cameraContext.fillRect(
-        100 - slide, 310, 1720, 500
+        42, 42, boardWidth, boardHeight
       );
 
-      // THANH NEON TREN VA DUOI
+      // VIEN NEON
       cameraContext.fillStyle = "#D8FF36";
-      cameraContext.fillRect(
-        100 - slide, 310, 1720, 8
-      );
-      cameraContext.fillRect(
-        100 - slide, 802, 1720, 8
-      );
+      cameraContext.fillRect(42, 42, 8, boardHeight);
 
-      // CHU GOAL! CUC LON
+      // TEN HAI DOI
       cameraContext.textAlign = "center";
       cameraContext.font =
-        "italic 900 280px 'Arial Black', Impact, sans-serif";
-      cameraContext.lineWidth = 12;
-      cameraContext.strokeStyle = "#D8FF36";
-      cameraContext.shadowColor = "#D8FF36";
-      cameraContext.shadowBlur = 45 * pulse;
-
-      cameraContext.strokeText(
-        "GOAL!",
-        960 - slide, 610, 1600
-      );
-
+        "italic 900 25px 'Arial Black', Arial, sans-serif";
       cameraContext.fillStyle = "#FFFFFF";
       cameraContext.fillText(
-        "GOAL!",
-        960 - slide, 610, 1600
+        labelA.textContent.toUpperCase(),
+        190, 98, 210
+      );
+      cameraContext.fillText(
+        labelB.textContent.toUpperCase(),
+        530, 98, 210
       );
 
-      // TEN CAU THU VA PHUT GHI BAN
-      cameraContext.shadowBlur = 0;
+      // TI SO PHONG TO
+      cameraContext.save();
+      cameraContext.translate(360, 91);
+      cameraContext.scale(pulse, pulse);
       cameraContext.font =
-        "italic 900 76px 'Arial Black', Impact, sans-serif";
-      cameraContext.fillStyle = "#FFFFFF";
+        "italic 900 58px 'Arial Black', Impact, sans-serif";
+      cameraContext.fillStyle = "#D8FF36";
+      cameraContext.shadowColor = "#D8FF36";
+      cameraContext.shadowBlur = 22;
       cameraContext.fillText(
-        goalOverlayText.toUpperCase(),
-        960 - slide, 720, 1450
+        scoreA.textContent + " : " + scoreB.textContent,
+        0, 0
+      );
+      cameraContext.restore();
+
+      // DUONG PHAN CACH
+      cameraContext.fillStyle = "rgba(255,255,255,0.18)";
+      cameraContext.fillRect(
+        58, 120, boardWidth - 32, 2
       );
 
-      // DUONG NEON NHAN SANG
-      cameraContext.globalAlpha = opacity * pulse;
+      // TEN CAU THU GHI BAN
+      cameraContext.textAlign = "left";
+      cameraContext.font =
+        "bold 27px Arial, sans-serif";
       cameraContext.fillStyle = "#D8FF36";
-      cameraContext.fillRect(
-        560 - slide, 750, 800, 7
+      cameraContext.fillText(
+        "GOAL  /  " + goalOverlayText.toUpperCase(),
+        68, 157, boardWidth - 55
       );
 
       cameraContext.restore();
     }
+
   }
       
   scoreboardAnimationFrame =
