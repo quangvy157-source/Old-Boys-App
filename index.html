@@ -5503,7 +5503,68 @@ cameraVideo.style.height = "auto";
 cameraVideo.style.borderRadius = "12px";
 cameraVideo.style.background = "#000";
 cameraVideo.style.display = "none";
+const cameraStage = document.createElement("div");
+cameraStage.style.cssText =
+  "position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#000;";
 
+cameraVideo.style.position = "absolute";
+cameraVideo.style.inset = "0";
+cameraVideo.style.width = "100%";
+cameraVideo.style.height = "100%";
+
+const cameraCanvas = document.createElement("canvas");
+cameraCanvas.width = 1920;
+cameraCanvas.height = 1080;
+cameraCanvas.style.cssText =
+  "position:absolute;inset:0;width:100%;height:100%;display:none;";
+
+const cameraContext = cameraCanvas.getContext("2d");
+let scoreboardAnimationFrame = null;
+
+cameraStage.append(cameraVideo, cameraCanvas);
+
+const drawScoreboardPreview = () => {
+  if (cameraStream && cameraVideo.readyState >= 2) {
+    cameraContext.drawImage(
+      cameraVideo, 0, 0, 1920, 1080
+    );
+
+    cameraContext.fillStyle = "rgba(8,15,12,0.86)";
+    cameraContext.fillRect(42, 42, 850, 155);
+
+    cameraContext.fillStyle = "#D8FF36";
+    cameraContext.fillRect(42, 42, 10, 155);
+
+    cameraContext.font = "bold 34px Arial";
+    cameraContext.fillStyle = "#FFFFFF";
+    cameraContext.fillText(
+      labelA.textContent, 78, 100, 230
+    );
+    cameraContext.fillText(
+      labelB.textContent, 590, 100, 250
+    );
+
+    cameraContext.font = "bold 66px Arial";
+    cameraContext.fillStyle = "#D8FF36";
+    cameraContext.fillText(
+      scoreA.textContent, 340, 115
+    );
+    cameraContext.fillText(":", 445, 112);
+    cameraContext.fillText(
+      scoreB.textContent, 485, 115
+    );
+
+    cameraContext.font = "bold 28px Arial";
+    cameraContext.fillStyle = "#FFFFFF";
+    cameraContext.fillText("LIVE MATCH", 78, 160);
+
+    cameraContext.fillStyle = "#D8FF36";
+    cameraContext.fillText("00:00", 310, 160);
+  }
+
+  scoreboardAnimationFrame =
+    requestAnimationFrame(drawScoreboardPreview);
+};
   const cameraStatus = document.createElement("div");
   cameraStatus.textContent = "Camera chưa được bật";
   cameraStatus.style.margin = "10px 0";
@@ -5545,10 +5606,16 @@ cameraVideo.style.display = "none";
         return;
       }
 
-      cameraStream.getTracks().forEach(track => track.stop());
-      cameraStream = null;
-      cameraVideo.srcObject = null;
-      cameraVideo.style.display = "none";
+      if (scoreboardAnimationFrame !== null) {
+  cancelAnimationFrame(scoreboardAnimationFrame);
+  scoreboardAnimationFrame = null;
+}
+
+cameraStream.getTracks().forEach(track => track.stop());
+cameraStream = null;
+cameraVideo.srcObject = null;
+cameraVideo.style.display = "none";
+cameraCanvas.style.display = "none";
       cameraStatus.textContent = "Camera đã tắt";
       cameraButton.textContent = "MỞ CAMERA";
       recordButton.disabled = true;
@@ -5575,8 +5642,11 @@ cameraVideo.style.display = "none";
       });
 
       cameraVideo.srcObject = cameraStream;
-      cameraVideo.style.display = "block";
-      await cameraVideo.play();
+cameraVideo.style.display = "block";
+cameraCanvas.style.display = "block";
+await cameraVideo.play();
+
+drawScoreboardPreview();
 
       const settings = cameraStream.getVideoTracks()[0].getSettings();
 
@@ -5712,8 +5782,8 @@ cameraPanel.appendChild(downloadLink);
 
     cameraPanel.append(
   cameraTitle,
-  cameraVideo,
-  cameraStatus,
+cameraStage,
+cameraStatus,
   cameraButton,
   recordingStatus,
   recordButton,
