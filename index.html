@@ -5555,13 +5555,12 @@ const drawScoreboardPreview = () => {
       cameraVideo, 0, 0, 1920, 1080
     );
 
-    
-    // ONE SCOREBOARD - ANIMATED CONTENT
+    const now = Date.now();
     const goalActive =
-      goalOverlayText && Date.now() < goalOverlayUntil;
+      goalOverlayText && now < goalOverlayUntil;
 
     const elapsed = goalActive
-      ? 5000 - (goalOverlayUntil - Date.now())
+      ? 5000 - (goalOverlayUntil - now)
       : 5000;
 
     const clamp = (v) => Math.max(0, Math.min(1, v));
@@ -5569,148 +5568,150 @@ const drawScoreboardPreview = () => {
 
     cameraContext.save();
 
-    // MOT BANG TI SO DUY NHAT
-    cameraContext.fillStyle = "rgba(5,9,12,0.94)";
-    cameraContext.fillRect(42, 42, 620, 190);
+    // BANG TI SO DUY NHAT
+    const boardX = 42;
+    const boardY = 42;
+    const boardW = 700;
+    const boardH = 240;
 
-    // VIEN NEON
+    cameraContext.fillStyle = "rgba(5,9,12,0.96)";
+    cameraContext.fillRect(
+      boardX, boardY, boardW, boardH
+    );
+
+    // VIEN NHAN DIEN OLD BOYS
     cameraContext.fillStyle = "#D8FF36";
-    cameraContext.fillRect(42, 42, 8, 190);
-    cameraContext.fillRect(654, 42, 8, 190);
+    cameraContext.fillRect(boardX, boardY, 8, boardH);
+
+    // THANH DAU BANG
+    cameraContext.fillStyle = "rgba(216,255,54,0.12)";
+    cameraContext.fillRect(
+      boardX + 8, boardY, boardW - 8, 5
+    );
 
     const teamA = labelA.textContent.toUpperCase();
     const teamB = labelB.textContent.toUpperCase();
 
-    // TEN DOI A - TRUOT TU TRAI
-    const teamAProgress = goalActive
-      ? easeOut(clamp((elapsed - 80) / 520))
-      : 1;
-
+    // TEN HAI DOI
     cameraContext.save();
-    cameraContext.globalAlpha = teamAProgress;
     cameraContext.textAlign = "center";
     cameraContext.font =
-      "italic 900 24px 'Arial Black', Arial";
+      "italic 900 27px 'Arial Black', Arial";
     cameraContext.fillStyle = "#FFFFFF";
-    cameraContext.fillText(
-      teamA,
-      145 - (1 - teamAProgress) * 75,
-      88,
-      170
-    );
+
+    cameraContext.fillText(teamA, 205, 105, 220);
+    cameraContext.fillText(teamB, 580, 105, 220);
     cameraContext.restore();
 
-    // TEN DOI B - TRUOT TU PHAI
-    const teamBProgress = goalActive
-      ? easeOut(clamp((elapsed - 160) / 520))
-      : 1;
+    // TI SO - HIEU UNG BAT NAY KHI GOAL
+    const drawScore = (value, x, delay) => {
+      const progress = goalActive
+        ? easeOut(clamp((elapsed - delay) / 650))
+        : 1;
 
-    cameraContext.save();
-    cameraContext.globalAlpha = teamBProgress;
-    cameraContext.textAlign = "center";
-    cameraContext.font =
-      "italic 900 24px 'Arial Black', Arial";
-    cameraContext.fillStyle = "#FFFFFF";
-    cameraContext.fillText(
-      teamB,
-      559 + (1 - teamBProgress) * 75,
-      88,
-      170
-    );
-    cameraContext.restore();
+      const bounce = goalActive
+        ? 1 + Math.sin(progress * Math.PI) *
+          0.28 * (1 - progress)
+        : 1;
 
-    // TUNG CHU SO BAT NAY TREN CUNG MOT VI TRI
-    const drawScoreDigits = (value, centerX, delay) => {
-      const chars = String(value).split("");
-      const spacing = 36;
-      const startX =
-        centerX - ((chars.length - 1) * spacing) / 2;
-
-      chars.forEach((char, index) => {
-        const progress = goalActive
-          ? clamp((elapsed - delay - index * 90) / 480)
-          : 1;
-
-        const eased = easeOut(progress);
-        const bounce = goalActive
-          ? 1 + Math.sin(progress * Math.PI) *
-            0.22 * (1 - progress)
-          : 1;
-
-        const scale = goalActive
-          ? (0.35 + 0.65 * eased) * bounce
-          : 1;
-
-        cameraContext.save();
-        cameraContext.translate(
-          startX + index * spacing,
-          139
-        );
-        cameraContext.scale(scale, scale);
-        cameraContext.textAlign = "center";
-        cameraContext.font =
-          "italic 900 58px 'Arial Black', Impact";
-        cameraContext.fillStyle = "#D8FF36";
-        cameraContext.shadowColor = "#D8FF36";
-        cameraContext.shadowBlur =
-          goalActive && progress > 0.5 ? 22 : 0;
-        cameraContext.fillText(char, 0, 0);
-        cameraContext.restore();
-      });
-    };
-
-    drawScoreDigits(scoreA.textContent, 300, 220);
-    drawScoreDigits(scoreB.textContent, 404, 320);
-
-    // DAU HAI BEN DIEM
-    cameraContext.save();
-    cameraContext.textAlign = "center";
-    cameraContext.font = "900 46px Arial";
-    cameraContext.fillStyle = "#FFFFFF";
-    cameraContext.fillText(":", 352, 135);
-    cameraContext.restore();
-
-    // DUONG NEON
-    cameraContext.fillStyle = "rgba(255,255,255,0.2)";
-    cameraContext.fillRect(66, 158, 572, 2);
-
-    if (goalActive) {
-      const lineProgress = clamp((elapsed - 300) / 500);
-
-      cameraContext.fillStyle = "#D8FF36";
-      cameraContext.fillRect(
-        66, 157, 572 * lineProgress, 3
-      );
-
-      // TEN CAU THU XUAT HIEN THEO TUNG CHU
-      const goalText =
-        "GOAL  /  " + goalOverlayText.toUpperCase();
+      const scale = goalActive
+        ? (0.45 + 0.55 * progress) * bounce
+        : 1;
 
       cameraContext.save();
+      cameraContext.translate(x, 174);
+      cameraContext.scale(scale, scale);
+      cameraContext.textAlign = "center";
       cameraContext.font =
-        "900 21px 'Arial Black', Arial";
-      cameraContext.textAlign = "left";
+        "italic 900 76px 'Arial Black', Impact";
       cameraContext.fillStyle = "#D8FF36";
+      cameraContext.shadowColor = "#D8FF36";
+      cameraContext.shadowBlur =
+        goalActive && progress > 0.4 ? 25 : 0;
+      cameraContext.fillText(String(value), 0, 0);
+      cameraContext.restore();
+    };
 
-      let textX = 68;
+    drawScore(scoreA.textContent, 355, 180);
+    drawScore(scoreB.textContent, 465, 300);
 
-      for (let i = 0; i < goalText.length; i++) {
-        const char = goalText[i];
-        const progress = clamp(
-          (elapsed - 550 - i * 18) / 180
-        );
+    // DAU PHAN CACH
+    cameraContext.save();
+    cameraContext.textAlign = "center";
+    cameraContext.font = "900 54px Arial";
+    cameraContext.fillStyle = "#FFFFFF";
+    cameraContext.fillText(":", 410, 166);
+    cameraContext.restore();
 
-        if (progress > 0) {
-          cameraContext.globalAlpha = progress;
-          cameraContext.fillText(
-            char,
-            textX,
-            186 + (1 - progress) * 16
-          );
-        }
+    // DUONG PHAN CACH
+    cameraContext.fillStyle = "rgba(255,255,255,0.22)";
+    cameraContext.fillRect(
+      boardX + 25, 192, boardW - 50, 2
+    );
 
-        textX += cameraContext.measureText(char).width;
-      }
+    // KHU VUC GOAL NAM TRONG CHINH BANG TI SO
+    if (goalActive) {
+      const slide = easeOut(clamp(elapsed / 500));
+      const pulse = 0.75 + Math.sin(elapsed / 90) * 0.15;
+
+      cameraContext.save();
+
+      // DAI GOAL TRUOT TU BEN TRAI
+      cameraContext.globalAlpha = slide;
+      cameraContext.fillStyle =
+        "rgba(216,255,54,0.16)";
+
+      cameraContext.fillRect(
+        boardX + 8,
+        198,
+        (boardW - 8) * slide,
+        76
+      );
+
+      // DUONG NEON CHAY NGANG
+      cameraContext.fillStyle = "#D8FF36";
+      cameraContext.fillRect(
+        boardX + 8,
+        198,
+        (boardW - 8) * slide,
+        4
+      );
+
+      // CHU GOAL
+      cameraContext.save();
+      cameraContext.globalAlpha = slide;
+      cameraContext.textAlign = "left";
+      cameraContext.font =
+        "italic 900 43px 'Arial Black', Impact";
+      cameraContext.fillStyle = "#D8FF36";
+      cameraContext.shadowColor = "#D8FF36";
+      cameraContext.shadowBlur = 18 * pulse;
+
+      cameraContext.fillText(
+        "GOAL",
+        boardX + 30 - (1 - slide) * 100,
+        253
+      );
+      cameraContext.restore();
+
+      // TEN CAU THU VA PHUT GHI BAN
+      const infoProgress =
+        easeOut(clamp((elapsed - 300) / 550));
+
+      cameraContext.save();
+      cameraContext.globalAlpha = infoProgress;
+      cameraContext.textAlign = "left";
+      cameraContext.font =
+        "900 22px 'Arial Black', Arial";
+      cameraContext.fillStyle = "#FFFFFF";
+
+      cameraContext.fillText(
+        goalOverlayText.toUpperCase(),
+        boardX + 190 + (1 - infoProgress) * 65,
+        242,
+        475
+      );
+      cameraContext.restore();
 
       cameraContext.restore();
     }
@@ -5722,15 +5723,14 @@ const drawScoreboardPreview = () => {
     cameraContext.fillStyle = "#D8FF36";
     cameraContext.fillText(
       getRecordingTime(),
-      352,
-      216
+      boardX + boardW / 2,
+      268
     );
     cameraContext.restore();
 
     cameraContext.restore();
-
   }
-      
+
   scoreboardAnimationFrame =
     requestAnimationFrame(drawScoreboardPreview);
 };
