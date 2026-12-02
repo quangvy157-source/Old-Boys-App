@@ -5541,6 +5541,13 @@ const getRecordingTime = () => {
 
   return minutes + ":" + seconds;
 };
+ let goalOverlayText = "";
+let goalOverlayUntil = 0;
+
+const showGoalOverlay = (text) => {
+  goalOverlayText = text;
+  goalOverlayUntil = Date.now() + 5000;
+};
 const drawScoreboardPreview = () => {
   if (cameraStream && cameraVideo.readyState >= 2) {
     cameraContext.drawImage(
@@ -5580,6 +5587,26 @@ const drawScoreboardPreview = () => {
     cameraContext.fillText(
   getRecordingTime(), 310, 160
 );
+   if (goalOverlayText && Date.now() < goalOverlayUntil) {
+  const remaining = goalOverlayUntil - Date.now();
+  const opacity = Math.min(1, remaining / 1000);
+
+  cameraContext.globalAlpha = opacity;
+
+  cameraContext.fillStyle = "rgba(8,15,12,0.90)";
+  cameraContext.fillRect(42, 220, 850, 95);
+
+  cameraContext.fillStyle = "#D8FF36";
+  cameraContext.fillRect(42, 220, 10, 95);
+
+  cameraContext.font = "bold 38px Arial";
+  cameraContext.fillStyle = "#FFFFFF";
+  cameraContext.fillText(
+    goalOverlayText, 78, 280, 780
+  );
+
+  cameraContext.globalAlpha = 1;
+}
   }
 
   scoreboardAnimationFrame =
