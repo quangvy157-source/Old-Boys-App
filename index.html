@@ -5546,7 +5546,7 @@ let goalOverlayUntil = 0;
 
 const showGoalOverlay = (text) => {
   goalOverlayText = text;
-  goalOverlayUntil = Date.now() + 5000;
+  goalOverlayUntil = Date.now() + 7000;
 };
 
 const drawScoreboardPreview = () => {
@@ -5560,8 +5560,8 @@ const drawScoreboardPreview = () => {
       goalOverlayText && now < goalOverlayUntil;
 
     const elapsed = goalActive
-      ? 5000 - (goalOverlayUntil - now)
-      : 5000;
+  ? 7000 - (goalOverlayUntil - now)
+  : 7000;
 
     const clamp = (v) => Math.max(0, Math.min(1, v));
     const easeOut = (v) => 1 - Math.pow(1 - v, 3);
