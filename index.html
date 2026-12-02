@@ -5680,15 +5680,7 @@ const drawScoreboardPreview = () => {
       cameraContext.restore();
     }
 
-      cameraContext.globalAlpha = opacity * pulse;
-      cameraContext.fillStyle = "#D8FF36";
-      cameraContext.fillRect(
-        78 - slide, 310, 180, 4
-      );
-
-      cameraContext.restore();
-    }
-  }
+      
 
   scoreboardAnimationFrame =
     requestAnimationFrame(drawScoreboardPreview);
