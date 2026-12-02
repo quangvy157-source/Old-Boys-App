@@ -5649,16 +5649,15 @@ const drawScoreboardPreview = () => {
       boardX + 25, 192, boardW - 50, 2
     );
 
-    // GOAL ANIMATION - EPL INSPIRED
+  // GOAL ANIMATION - CURVE & MERGE
 if (goalActive) {
   const t = elapsed;
-
   const clamp = (v) => Math.max(0, Math.min(1, v));
   const easeOut = (v) => 1 - Math.pow(1 - v, 3);
 
   cameraContext.save();
 
-  // NEN DAI GOAL
+  // THANH GOAL
   cameraContext.fillStyle = "#D8FF36";
   cameraContext.globalAlpha = 0.96;
   cameraContext.fillRect(
@@ -5666,17 +5665,19 @@ if (goalActive) {
   );
 
   cameraContext.globalAlpha = 1;
-
-  // DUONG NHAN DIEN
   cameraContext.fillStyle = "#FFFFFF";
   cameraContext.fillRect(
     boardX + 8, 198, boardW - 8, 3
   );
 
-  // GIAI DOAN 1: GOOOOOOOAL CHAY TU PHAI SANG TRAI
-  if (t < 1250) {
-    const progress = easeOut(clamp(t / 1150));
+  // GIAI DOAN 1: GOOOOOOAL CHAY TU PHAI SANG TRAI
+  const travel = easeOut(clamp(t / 1050));
 
+  const startX = boardX + boardW + 400;
+  const endX = boardX + 390;
+  const travelX = startX + (endX - startX) * travel;
+
+  if (t < 1050) {
     cameraContext.save();
     cameraContext.textAlign = "center";
     cameraContext.textBaseline = "middle";
@@ -5684,54 +5685,79 @@ if (goalActive) {
       "italic 900 88px 'Arial Black', Impact";
     cameraContext.fillStyle = "#071008";
 
-    const startX = boardX + boardW + 400;
-    const endX = boardX + 350;
-    const x = startX + (endX - startX) * progress;
-
     cameraContext.fillText(
       "GOOOOOOOAL",
-      x,
+      travelX,
       238
     );
 
     cameraContext.restore();
   }
 
-  // GIAI DOAN 2: THU GON THANH GOAL
-  if (t >= 1050) {
-    const progress = easeOut(
-      clamp((t - 1050) / 400)
-    );
+  // GIAI DOAN 2: CHU GOAL CONG VA THU GON
+  if (t >= 850) {
+    const p = easeOut(clamp((t - 1050) / 850));
+
+    const fromX = boardX + 390;
+    const toX = boardX + 28;
+    const controlX = boardX + 260;
+
+    const x =
+      Math.pow(1 - p, 2) * fromX +
+      2 * (1 - p) * p * controlX +
+      Math.pow(p, 2) * toX;
+
+    const y =
+      Math.pow(1 - p, 2) * 238 +
+      2 * (1 - p) * p * 165 +
+      Math.pow(p, 2) * 238;
 
     cameraContext.save();
-    cameraContext.globalAlpha = progress;
+    cameraContext.translate(x, y);
+    cameraContext.rotate(-0.22 * Math.sin(Math.PI * p));
+    cameraContext.scale(
+      1 - 0.52 * p,
+      1 - 0.38 * p
+    );
+
+    cameraContext.textAlign = "center";
+    cameraContext.textBaseline = "middle";
+    cameraContext.font =
+      "italic 900 88px 'Arial Black', Impact";
+    cameraContext.fillStyle = "#071008";
+    cameraContext.globalAlpha =
+      1 - clamp((p - 0.65) / 0.35);
+
+    cameraContext.fillText("GOOOOOOOAL", 0, 0);
+    cameraContext.restore();
+
+    // GOAL THU GON XUAT HIEN LIEN MACH
+    const goalProgress = clamp((p - 0.65) / 0.35);
+
+    cameraContext.save();
+    cameraContext.globalAlpha = goalProgress;
     cameraContext.textAlign = "left";
     cameraContext.textBaseline = "middle";
     cameraContext.font =
       "italic 900 42px 'Arial Black', Impact";
     cameraContext.fillStyle = "#071008";
 
-    cameraContext.translate(
+    cameraContext.fillText(
+      "GOAL",
       boardX + 28,
       238
     );
-    cameraContext.scale(
-      0.7 + 0.3 * progress,
-      0.7 + 0.3 * progress
-    );
 
-    cameraContext.fillText("GOAL", 0, 0);
     cameraContext.restore();
   }
 
-  // GIAI DOAN 3: TEN, SO AO VA PHUT GHI BAN
-  if (t >= 1550) {
-    const progress = easeOut(
-      clamp((t - 1550) / 450)
-    );
+  // GIAI DOAN 3: THONG TIN CAU THU DI VAO CUNG LUC
+  if (t >= 1150) {
+    const infoProgress =
+      easeOut(clamp((t - 1150) / 650));
 
     cameraContext.save();
-    cameraContext.globalAlpha = progress;
+    cameraContext.globalAlpha = infoProgress;
     cameraContext.textAlign = "left";
     cameraContext.textBaseline = "middle";
     cameraContext.font =
@@ -5740,7 +5766,7 @@ if (goalActive) {
 
     cameraContext.fillText(
       goalOverlayText.toUpperCase(),
-      boardX + 190 + (1 - progress) * 90,
+      boardX + 190 + (1 - infoProgress) * 100,
       238,
       475
     );
