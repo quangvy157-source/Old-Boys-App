@@ -5716,17 +5716,17 @@ const drawScoreboardPreview = () => {
       cameraContext.restore();
     }
 
-    // DONG HO TRAN DAU
-    cameraContext.save();
-    cameraContext.textAlign = "center";
-    cameraContext.font = "bold 23px Arial";
-    cameraContext.fillStyle = "#D8FF36";
-    cameraContext.fillText(
-      getRecordingTime(),
-      boardX + boardW / 2,
-      268
-    );
-    cameraContext.restore();
+  // DONG HO TRAN DAU
+cameraContext.save();
+cameraContext.textAlign = "center";
+cameraContext.font = "bold 21px Arial";
+cameraContext.fillStyle = "#D8FF36";
+cameraContext.fillText(
+  getRecordingTime(),
+  boardX + boardW / 2,
+  112
+);
+cameraContext.restore();
 
     cameraContext.restore();
   }
