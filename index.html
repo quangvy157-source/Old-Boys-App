@@ -5543,10 +5543,27 @@ const getRecordingTime = () => {
 };
  let goalOverlayText = "";
 let goalOverlayUntil = 0;
+let goalOverlayImage = null;
 
-const showGoalOverlay = (text) => {
+const showGoalOverlay = (text, photoUrl) => {
   goalOverlayText = text;
   goalOverlayUntil = Date.now() + 5000;
+  goalOverlayImage = null;
+
+  if (photoUrl) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+
+    img.onload = () => {
+      goalOverlayImage = img;
+    };
+
+    img.onerror = () => {
+      goalOverlayImage = null;
+    };
+
+    img.src = photoUrl;
+  }
 };
 
 
