@@ -5549,69 +5549,58 @@ const showGoalOverlay = (text) => {
   goalOverlayUntil = Date.now() + 5000;
 };
 
+
 const drawScoreboardPreview = () => {
   if (cameraStream && cameraVideo.readyState >= 2) {
     cameraContext.drawImage(
       cameraVideo, 0, 0, 1920, 1080
     );
 
-    // THANH TỈ SỐ
+    // BẢNG TỈ SỐ THU GỌN
     cameraContext.fillStyle = "rgba(5,9,12,0.92)";
-    cameraContext.fillRect(42, 42, 720, 105);
+    cameraContext.fillRect(42, 42, 620, 90);
 
-    // Viền xanh neon hai đầu
+    // VIỀN NEON HAI BÊN
     cameraContext.fillStyle = "#D8FF36";
-    cameraContext.beginPath();
-    cameraContext.moveTo(42, 42);
-    cameraContext.lineTo(57, 42);
-    cameraContext.lineTo(57, 147);
-    cameraContext.lineTo(42, 147);
-    cameraContext.closePath();
-    cameraContext.fill();
-
-    cameraContext.beginPath();
-    cameraContext.moveTo(747, 42);
-    cameraContext.lineTo(762, 42);
-    cameraContext.lineTo(747, 147);
-    cameraContext.closePath();
-    cameraContext.fill();
+    cameraContext.fillRect(42, 42, 8, 90);
+    cameraContext.fillRect(654, 42, 8, 90);
 
     // TÊN ĐỘI A
     cameraContext.font =
-      "italic 900 30px 'Arial Black', Arial, sans-serif";
+      "italic 900 24px 'Arial Black', Arial, sans-serif";
     cameraContext.fillStyle = "#FFFFFF";
     cameraContext.textAlign = "center";
     cameraContext.fillText(
       labelA.textContent.toUpperCase(),
-      165, 105, 195
+      145, 98, 170
     );
 
-    // TỈ SỐ CHÍNH GIỮA
+    // TỈ SỐ Ở GIỮA
     cameraContext.font =
-      "italic 900 64px 'Arial Black', Impact, sans-serif";
+      "italic 900 52px 'Arial Black', Impact, sans-serif";
     cameraContext.fillStyle = "#D8FF36";
     cameraContext.fillText(
       scoreA.textContent + " : " + scoreB.textContent,
-      402, 112, 230
+      352, 105, 200
     );
 
     // TÊN ĐỘI B
     cameraContext.font =
-      "italic 900 30px 'Arial Black', Arial, sans-serif";
+      "italic 900 24px 'Arial Black', Arial, sans-serif";
     cameraContext.fillStyle = "#FFFFFF";
     cameraContext.fillText(
       labelB.textContent.toUpperCase(),
-      642, 105, 195
+      559, 98, 170
     );
 
-    // ĐỒNG HỒ BÊN DƯỚI
+    // ĐỒNG HỒ PHÍA DƯỚI
     cameraContext.fillStyle = "rgba(5,9,12,0.96)";
-    cameraContext.fillRect(330, 147, 145, 38);
+    cameraContext.fillRect(292, 132, 120, 36);
 
-    cameraContext.font = "italic bold 25px Arial";
+    cameraContext.font = "bold 25px Arial";
     cameraContext.fillStyle = "#D8FF36";
     cameraContext.fillText(
-      getRecordingTime(), 402, 175
+      getRecordingTime(), 352, 158
     );
 
     cameraContext.textAlign = "left";
@@ -5623,17 +5612,17 @@ const drawScoreboardPreview = () => {
 
       cameraContext.globalAlpha = opacity;
       cameraContext.fillStyle = "rgba(5,9,12,0.92)";
-      cameraContext.fillRect(42, 210, 720, 85);
+      cameraContext.fillRect(42, 195, 620, 72);
 
       cameraContext.fillStyle = "#D8FF36";
-      cameraContext.fillRect(42, 210, 9, 85);
+      cameraContext.fillRect(42, 195, 8, 72);
 
       cameraContext.font =
-        "italic 900 36px 'Arial Black', Arial, sans-serif";
+        "italic 900 30px 'Arial Black', Arial, sans-serif";
       cameraContext.fillStyle = "#FFFFFF";
       cameraContext.fillText(
         goalOverlayText.toUpperCase(),
-        78, 265, 650
+        75, 241, 560
       );
 
       cameraContext.globalAlpha = 1;
@@ -5643,6 +5632,7 @@ const drawScoreboardPreview = () => {
   scoreboardAnimationFrame =
     requestAnimationFrame(drawScoreboardPreview);
 };
+
 
   const cameraStatus = document.createElement("div");
   cameraStatus.textContent = "Camera chưa được bật";
