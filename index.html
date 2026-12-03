@@ -5554,11 +5554,21 @@ const showGoalOverlay = (text) => {
   goalOverlayUntil = Date.now() + 5000;
 };
 
-const drawScoreboardPreview = () => {
-  if (cameraStream && cameraVideo.readyState >= 2) {
-    cameraContext.drawImage(
-      cameraVideo, 0, 0, 1920, 1080
-    );
+  if (
+    cameraStream &&
+    cameraVideo.readyState >= 2 &&
+    cameraVideo.videoWidth > 0 &&
+    cameraVideo.videoHeight > 0
+  ) {
+    try {
+      cameraContext.drawImage(
+        cameraVideo, 0, 0, 1920, 1080
+      );
+    } catch (error) {
+      scoreboardAnimationFrame =
+        requestAnimationFrame(drawScoreboardPreview);
+      return;
+    }
 
     const now = Date.now();
     const goalActive =
