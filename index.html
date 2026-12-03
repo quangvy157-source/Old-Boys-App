@@ -5553,7 +5553,7 @@ const showGoalOverlay = (text) => {
   goalOverlayText = text;
   goalOverlayUntil = Date.now() + 5000;
 };
-
+const drawScoreboardPreview = () => {
   if (
     cameraStream &&
     cameraVideo.readyState >= 2 &&
