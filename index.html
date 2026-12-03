@@ -5574,68 +5574,78 @@ const drawScoreboardPreview = () => {
     cameraContext.save();
 
    
-    // BANG TI SO OLD BOYS - EPL COMPACT STYLE
+      // OLD BOYS SCOREBOARD - ULTRA COMPACT
     const boardX = 42;
     const boardY = 42;
-    const boardW = 620;
-    const boardH = goalActive ? 180 : 104;
+    const boardW = 500;
+    const boardH = goalActive ? 138 : 68;
 
     cameraContext.fillStyle = "rgba(5,9,12,0.97)";
     cameraContext.fillRect(boardX, boardY, boardW, boardH);
 
-    // VIEN NHAN DIEN
     cameraContext.fillStyle = "#D8FF36";
-    cameraContext.fillRect(boardX, boardY, 5, boardH);
+    cameraContext.fillRect(boardX, boardY, 4, boardH);
 
-    // THANH THONG TIN PHIA TREN
+    // THANH DONG HO O GIUA
     cameraContext.fillStyle = "rgba(216,255,54,0.10)";
-    cameraContext.fillRect(boardX + 5, boardY, boardW - 5, 25);
+    cameraContext.fillRect(boardX + 4, boardY, boardW - 4, 20);
 
+    cameraContext.save();
+    cameraContext.textAlign = "center";
     cameraContext.textBaseline = "middle";
-    cameraContext.textAlign = "left";
-    cameraContext.font = "900 15px 'Barlow Condensed', Arial";
-    cameraContext.fillStyle = "#D8FF36";
-    cameraContext.fillText("OLD BOYS", boardX + 17, boardY + 13);
-
-    cameraContext.textAlign = "right";
-    cameraContext.font = "700 15px 'Barlow Condensed', Arial";
+    cameraContext.font = "700 12px 'Barlow Condensed', Arial";
     cameraContext.fillStyle = "#FFFFFF";
     cameraContext.fillText(
       getRecordingTime(),
-      boardX + boardW - 15,
-      boardY + 13
+      boardX + boardW / 2,
+      boardY + 10
     );
+    cameraContext.restore();
 
     const teamA = labelA.textContent.toUpperCase();
     const teamB = labelB.textContent.toUpperCase();
 
-    // CAC KHOI TEN DOI VA TI SO
-    const rowY = boardY + 29;
-    const rowH = 66;
+    // BON O TEN DOI VA TI SO - CAN DOI
+    const rowY = boardY + 24;
+    const rowH = 40;
+    const innerX = boardX + 10;
+
+    const teamW = 160;
+    const scoreW = 80;
 
     cameraContext.fillStyle = "#172019";
-    cameraContext.fillRect(boardX + 9, rowY, 190, rowH);
+    cameraContext.fillRect(innerX, rowY, teamW, rowH);
 
     cameraContext.fillStyle = "#263426";
-    cameraContext.fillRect(boardX + 199, rowY, 68, rowH);
+    cameraContext.fillRect(innerX + teamW, rowY, scoreW, rowH);
 
     cameraContext.fillStyle = "#263426";
-    cameraContext.fillRect(boardX + 267, rowY, 68, rowH);
+    cameraContext.fillRect(innerX + teamW + scoreW, rowY, scoreW, rowH);
 
     cameraContext.fillStyle = "#172019";
-    cameraContext.fillRect(boardX + 335, rowY, 280, rowH);
+    cameraContext.fillRect(
+      innerX + teamW + scoreW * 2,
+      rowY,
+      teamW,
+      rowH
+    );
 
-    // TEN DOI
+    // TEN DOI - CO DINH KICH THUOC O
     cameraContext.save();
     cameraContext.textAlign = "center";
     cameraContext.textBaseline = "middle";
-    cameraContext.font = "900 21px 'Barlow Condensed', Arial";
+    cameraContext.font = "900 18px 'Barlow Condensed', Arial";
     cameraContext.fillStyle = "#FFFFFF";
-    cameraContext.fillText(teamA, boardX + 104, rowY + 33, 172);
-    cameraContext.fillText(teamB, boardX + 475, rowY + 33, 255);
+    cameraContext.fillText(teamA, innerX + 80, rowY + 20, 145);
+    cameraContext.fillText(
+      teamB,
+      innerX + teamW + scoreW * 2 + 80,
+      rowY + 20,
+      145
+    );
     cameraContext.restore();
 
-    // TI SO - GIU HIEU UNG BAT NAY KHI GOAL
+    // TI SO
     const drawScore = (value, x, delay) => {
       const progress = goalActive
         ? easeOut(clamp((elapsed - delay) / 650))
@@ -5651,21 +5661,21 @@ const drawScoreboardPreview = () => {
         : 1;
 
       cameraContext.save();
-      cameraContext.translate(x, rowY + 34);
+      cameraContext.translate(x, rowY + 20);
       cameraContext.scale(scale, scale);
       cameraContext.textAlign = "center";
       cameraContext.textBaseline = "middle";
-      cameraContext.font = "900 51px 'Barlow Condensed', Impact";
+      cameraContext.font = "900 34px 'Barlow Condensed', Impact";
       cameraContext.fillStyle = "#D8FF36";
       cameraContext.shadowColor = "#D8FF36";
       cameraContext.shadowBlur =
-        goalActive && progress > 0.4 ? 18 : 0;
+        goalActive && progress > 0.4 ? 12 : 0;
       cameraContext.fillText(String(value), 0, 0);
       cameraContext.restore();
     };
 
-    drawScore(scoreA.textContent, boardX + 233, 180);
-    drawScore(scoreB.textContent, boardX + 301, 300);
+    drawScore(scoreA.textContent, innerX + teamW + 40, 180);
+    drawScore(scoreB.textContent, innerX + teamW + scoreW + 40, 300);
 
     // GOAL ANIMATION
     if (goalActive) {
@@ -5685,13 +5695,13 @@ const drawScoreboardPreview = () => {
       // THANH GOAL
       cameraContext.fillStyle = "#D8FF36";
       cameraContext.fillRect(
-        boardX + 5, boardY + 108, boardW - 5, 72
+        boardX + 4, boardY + 75, boardW - 4, 63
       );
 
       cameraContext.save();
       cameraContext.beginPath();
       cameraContext.rect(
-        boardX + 5, boardY + 108, boardW - 5, 72
+        boardX + 4, boardY + 75, boardW - 4, 63
       );
       cameraContext.clip();
 
@@ -5699,13 +5709,13 @@ const drawScoreboardPreview = () => {
 
       cameraContext.save();
       cameraContext.font =
-        "italic 900 68px 'Barlow Condensed', sans-serif";
+        "italic 900 54px 'Barlow Condensed', sans-serif";
 
       const goalWidth =
         cameraContext.measureText(goalWord).width;
 
       const startX = boardX + boardW + 20;
-      const endX = boardX + 5 - goalWidth - 20;
+      const endX = boardX + 4 - goalWidth - 20;
 
       const sweepProgress = easeInOut(clamp(t / 2500));
       const sweepX =
@@ -5718,7 +5728,7 @@ const drawScoreboardPreview = () => {
         cameraContext.fillText(
           goalWord,
           sweepX,
-          boardY + 144
+          boardY + 106
         );
       }
       cameraContext.restore();
@@ -5734,12 +5744,12 @@ const drawScoreboardPreview = () => {
         cameraContext.textAlign = "left";
         cameraContext.textBaseline = "middle";
         cameraContext.font =
-          "italic 900 34px 'Barlow Condensed', sans-serif";
+          "italic 900 28px 'Barlow Condensed', sans-serif";
         cameraContext.fillStyle = "#101810";
         cameraContext.fillText(
           "GOAL",
-          boardX + 20,
-          boardY + 144
+          boardX + 16,
+          boardY + 106
         );
         cameraContext.restore();
       }
@@ -5757,23 +5767,23 @@ const drawScoreboardPreview = () => {
 
         cameraContext.textAlign = "left";
         cameraContext.font =
-          "800 18px 'Barlow', sans-serif";
+          "800 15px 'Barlow', sans-serif";
         cameraContext.fillText(
           scorerText.toUpperCase(),
-          boardX + 125 - (1 - infoProgress) * 140,
-          boardY + 144,
-          280
+          boardX + 105 - (1 - infoProgress) * 110,
+          boardY + 106,
+          240
         );
 
         cameraContext.textAlign = "right";
         cameraContext.font =
-          "800 22px 'Barlow Condensed', sans-serif";
+          "800 18px 'Barlow Condensed', sans-serif";
         cameraContext.fillText(
           minuteText.toUpperCase(),
-          boardX + boardW - 15 +
-            (1 - infoProgress) * 120,
-          boardY + 144,
-          120
+          boardX + boardW - 12 +
+            (1 - infoProgress) * 90,
+          boardY + 106,
+          100
         );
 
         cameraContext.restore();
@@ -5782,7 +5792,6 @@ const drawScoreboardPreview = () => {
       cameraContext.restore();
       cameraContext.restore();
     }
-
 
     cameraContext.restore();
   }
