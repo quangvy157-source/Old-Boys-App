@@ -5586,19 +5586,29 @@ const drawScoreboardPreview = () => {
     cameraContext.fillStyle = "#D8FF36";
     cameraContext.fillRect(boardX, boardY, 4, boardH);
 
-    // THANH DONG HO O GIUA
-    cameraContext.fillStyle = "rgba(216,255,54,0.10)";
-    cameraContext.fillRect(boardX + 4, boardY, boardW - 4, 20);
+        // O THOI GIAN RIENG O GIUA PHIA TREN TI SO
+    const clockW = 68;
+    const clockH = 18;
+    const clockX = boardX + (boardW - clockW) / 2;
+    const clockY = boardY + 2;
+
+    cameraContext.fillStyle = "#D8FF36";
+    cameraContext.fillRect(
+      clockX,
+      clockY,
+      clockW,
+      clockH
+    );
 
     cameraContext.save();
     cameraContext.textAlign = "center";
     cameraContext.textBaseline = "middle";
-    cameraContext.font = "700 12px 'Barlow Condensed', Arial";
-    cameraContext.fillStyle = "#FFFFFF";
+    cameraContext.font = "900 12px 'Barlow Condensed', Arial";
+    cameraContext.fillStyle = "#101810";
     cameraContext.fillText(
       getRecordingTime(),
-      boardX + boardW / 2,
-      boardY + 10
+      clockX + clockW / 2,
+      clockY + clockH / 2
     );
     cameraContext.restore();
 
