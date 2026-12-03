@@ -6095,7 +6095,7 @@ cameraStatus,
   timerPanel.className = "match-timer-panel";
   const fullscreenButton = document.createElement("button");
 fullscreenButton.type = "button";
-fullscreenButton.className = "secondary";
+fullscreenButton.className = "secondary match-fullscreen-button";
 fullscreenButton.textContent = "⛶";
 fullscreenButton.setAttribute("aria-label", "Toàn màn hình");
 fullscreenButton.style.cssText =
@@ -6103,6 +6103,14 @@ fullscreenButton.style.cssText =
 
 const modalCard = modal.querySelector(".modal-card");
 const modalTop = modal.querySelector(".top");
+
+const oldFullscreenButton =
+  modalTop.querySelector(".match-fullscreen-button");
+
+if (oldFullscreenButton) {
+  oldFullscreenButton.remove();
+}
+
 modalTop.insertBefore(
   fullscreenButton,
   document.getElementById("closeMatchDetail")
