@@ -6063,18 +6063,28 @@ cameraStatus,
   const timerPanel = document.createElement("div");
   timerPanel.className = "match-timer-panel";
   const fullscreenButton = document.createElement("button");
-  fullscreenButton.type = "button";
-  fullscreenButton.className = "secondary";
-  fullscreenButton.textContent = "TOÀN MÀN HÌNH";
+fullscreenButton.type = "button";
+fullscreenButton.className = "secondary";
+fullscreenButton.textContent = "⛶";
+fullscreenButton.setAttribute("aria-label", "Toàn màn hình");
+fullscreenButton.style.cssText =
+  "width:40px;height:40px;padding:0;font-size:23px;margin-left:auto;";
 
-  const modalCard = modal.querySelector(".modal-card");
+const modalCard = modal.querySelector(".modal-card");
+const modalTop = modal.querySelector(".top");
+modalTop.insertBefore(
+  fullscreenButton,
+  document.getElementById("closeMatchDetail")
+);
 
-  fullscreenButton.onclick = () => {
-    const isFullscreen = modalCard.classList.toggle("score-fullscreen");
-    fullscreenButton.textContent = isFullscreen
-      ? "THOÁT TOÀN MÀN HÌNH"
-      : "TOÀN MÀN HÌNH";
-  };
+fullscreenButton.onclick = () => {
+  const isFullscreen = modalCard.classList.toggle("score-fullscreen");
+  fullscreenButton.textContent = isFullscreen ? "⛶" : "⛶";
+  fullscreenButton.setAttribute(
+    "aria-label",
+    isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"
+  );
+};
   const timerLabel = document.createElement("div");
   timerLabel.textContent = "THỜI GIAN THI ĐẤU";
   timerLabel.className = "match-timer-label";
@@ -6197,7 +6207,7 @@ let timerInterval = null;
     pauseTimer.classList.add("hidden");
     resetTimer.classList.add("hidden");
   }
-  timerControls.append(startTimer, pauseTimer, resetTimer, fullscreenButton);
+  timerControls.append(startTimer, pauseTimer, resetTimer);
   timerPanel.append(timerLabel, timerDisplay, timerControls);
   content.appendChild(timerPanel);
    const scorerPanel = document.createElement("div");
