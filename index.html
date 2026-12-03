@@ -5580,17 +5580,28 @@ const drawScoreboardPreview = () => {
     const boardW = 500;
     const boardH = goalActive ? 138 : 68;
 
+        // CHI VE NEN TU HANG TI SO TRO XUONG
     cameraContext.fillStyle = "rgba(5,9,12,0.97)";
-    cameraContext.fillRect(boardX, boardY, boardW, boardH);
+    cameraContext.fillRect(
+      boardX,
+      boardY + 24,
+      boardW,
+      boardH - 24
+    );
 
     cameraContext.fillStyle = "#D8FF36";
-    cameraContext.fillRect(boardX, boardY, 4, boardH);
+    cameraContext.fillRect(
+      boardX,
+      boardY + 24,
+      4,
+      boardH - 24
+    );
 
-        // O THOI GIAN RIENG O GIUA PHIA TREN TI SO
-    const clockW = 68;
-    const clockH = 18;
+    // O THOI GIAN RIENG O GIUA
+    const clockW = 100;
+    const clockH = 24;
     const clockX = boardX + (boardW - clockW) / 2;
-    const clockY = boardY + 2;
+    const clockY = boardY;
 
     cameraContext.fillStyle = "#D8FF36";
     cameraContext.fillRect(
@@ -5603,7 +5614,7 @@ const drawScoreboardPreview = () => {
     cameraContext.save();
     cameraContext.textAlign = "center";
     cameraContext.textBaseline = "middle";
-    cameraContext.font = "900 12px 'Barlow Condensed', Arial";
+    cameraContext.font = "900 16px 'Barlow Condensed', Arial";
     cameraContext.fillStyle = "#101810";
     cameraContext.fillText(
       getRecordingTime(),
