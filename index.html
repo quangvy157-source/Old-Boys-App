@@ -5150,7 +5150,9 @@ clearButton.onclick = () => {
     box.append("Không tìm thấy trận đấu phù hợp.");
     return;
   }
-
+const matchHistoryList = document.createElement("div");
+matchHistoryList.className = "match-history-scroll";
+box.appendChild(matchHistoryList);
   filteredData.forEach(match => {
     const card = document.createElement("div");
     card.className = "match-card match-history-card";
@@ -5351,7 +5353,7 @@ card.append(matchHeader, score, scorerBox, editButton);
       card.appendChild(exportButton);
     }
    card.appendChild(deleteButton);
-    box.appendChild(card);
+    matchHistoryList.appendChild(card);
   });
 }
 
