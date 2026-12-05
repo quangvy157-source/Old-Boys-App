@@ -2251,7 +2251,61 @@ header .sub{
 #christmasLights .bulb:nth-child(6){left:64%;top:41px;background:#b7ff36;box-shadow:0 0 10px #b7ff36;animation-delay:.7s}
 #christmasLights .bulb:nth-child(7){left:78%;top:34px;background:#ffd45c;box-shadow:0 0 10px #ffd45c;animation-delay:1.2s}
 #christmasLights .bulb:nth-child(8){left:92%;top:25px;background:#ff4545;box-shadow:0 0 10px #ff4545;animation-delay:1.8s}
+/* CHRISTMAS GARLAND DECORATION */
+#christmasLights .wire::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:0;
+  width:100%;
+  height:38px;
+  border-bottom:5px solid #245b32;
+  border-radius:0 0 50% 50%;
+  box-shadow:0 3px 5px rgba(0,0,0,.25);
+}
 
+#christmasLights .wire::after{
+  content:"";
+  position:absolute;
+  left:0;
+  top:2px;
+  width:100%;
+  height:35px;
+  border-radius:0 0 50% 50%;
+  background:
+    repeating-linear-gradient(
+      115deg,
+      transparent 0 7px,
+      #397a3e 7px 10px,
+      transparent 10px 16px
+    );
+  opacity:.9;
+}
+
+.christmas-snowflake,
+.christmas-bow{
+  position:absolute;
+  z-index:2;
+  pointer-events:none;
+}
+
+.christmas-snowflake{
+  color:#e8f5ff;
+  font-size:15px;
+  text-shadow:0 0 7px #b8e5ff;
+}
+
+.snowflake-one{left:15%;top:49px}
+.snowflake-two{left:57%;top:53px}
+.snowflake-three{left:85%;top:45px}
+
+.christmas-bow{
+  font-size:15px;
+  filter:drop-shadow(0 0 3px rgba(255,80,80,.5));
+}
+
+.bow-one{left:30%;top:28px}
+.bow-two{left:72%;top:25px}
 @keyframes christmasBlink{
   0%,100%{opacity:1;filter:brightness(1)}
   50%{opacity:.35;filter:brightness(.65)}
