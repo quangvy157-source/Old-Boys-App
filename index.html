@@ -6247,6 +6247,8 @@ recordingStartedAt = Date.now();
 
 mediaRecorder.start();
 
+if (startedAt === null) startTimer.onclick();
+
         recordButton.textContent = "TẠM DỪNG QUAY";
         stopButton.disabled = false;
         recordingStatus.textContent = "ĐANG QUAY VIDEO...";
