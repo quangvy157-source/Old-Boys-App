@@ -3705,6 +3705,7 @@ let attendanceMatchType = "external";
 async function loadAttendance(){
   const sid = $("sessionSelect").value;
   $("markAllPresent").classList.toggle("hidden", !sid);
+   $("saveAttendance").classList.toggle("hidden", !sid);
   attendanceMatchId = null;
   attendanceMatchType = "external";
 
